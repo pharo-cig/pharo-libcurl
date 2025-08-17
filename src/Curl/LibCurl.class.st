@@ -59,7 +59,7 @@ LibCurl class >> example [
 
 	curl := LibCurl uniqueInstance.
 
-	curl global_init: (1 << 0) | (1 << 1)."CURL_GLOBAL_DEFAULT = CURL_GLOBAL_SSL | CURL_GLOBAL_WIN32".
+	curl global_init: CURL_GLOBAL_DEFAULT.
 	get := curl easy_init.
 	curl
 		easy_setopt: get option: CURLoption CURLOPT_URL 				toString: 'https://pharo.org';
@@ -85,7 +85,7 @@ LibCurl class >> exampleGetInMemory [
 
 	curl := LibCurl uniqueInstance.
 
-	curl global_init: (1 << 0) | (1 << 1)."CURL_GLOBAL_DEFAULT = CURL_GLOBAL_SSL | CURL_GLOBAL_WIN32".
+	curl global_init: CURL_GLOBAL_DEFAULT.
 	get := curl easy_init.
 	
 	byteStream := ByteArray new writeStream.
@@ -129,7 +129,7 @@ LibCurl class >> exampleGetInfo [
 
 	curl := LibCurl uniqueInstance.
 
-	curl global_init: (1 << 0) | (1 << 1)."CURL_GLOBAL_DEFAULT = CURL_GLOBAL_SSL | CURL_GLOBAL_WIN32".
+	curl global_init: CURL_GLOBAL_DEFAULT.
 	get := curl easy_init.
 	
 	curl
@@ -139,7 +139,7 @@ LibCurl class >> exampleGetInfo [
 		easy_setopt: get option: CURLoption CURLOPT_CA_CACHE_TIMEOUT 	toLong: 604800;
 		easy_setopt: get option: CURLoption CURLOPT_USERAGENT 			toString: 'libcurl-agent/1.0'.
 		
-	[ 
+	[
 		result := curl easy_perform: get.
 		result = CURLcode CURLE_OK ifFalse: [ self error: 'Can''t get page.' ].
 		infoHolder := FFIOop newValueHolder.

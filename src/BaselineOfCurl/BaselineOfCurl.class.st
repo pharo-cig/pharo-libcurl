@@ -10,6 +10,5 @@ BaselineOfCurl >> baseline: spec [
 	<baseline>
 	
 	spec for: #common do: [
-		spec package: 'Curl' 
-	]
+		spec package: 'Curl' ]
 ]

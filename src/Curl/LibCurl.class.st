@@ -8,6 +8,9 @@ Generated with:
 	prefix: 'Curl';
 	libraryName: 'curl';
 	nameGenerator: CigNameGenerator new withoutPrefixInFunctionName;
+	constantGenerator: (CigConstantGenerator new 
+		headers: #('curl.h' 'easy.h' 'multi.h');
+		yourself);
 	cExcludePath: '/usr/include';
 	cIncludePath: '/usr/include/curl';
 	importUnit: '
@@ -26,7 +29,8 @@ Generated with:
 		};
 		/* now we want the real curl.h */
 		#include <curl.h>
-		#include <easy.h>';
+		#include <easy.h>
+		#include <multi.h>';
 	cVariadic: 'CURLcode curl_easy_setopt(CURL *curl, CURLoption option, char *value)' 
 		as: #easy_setopt:option:toString:;
 	cVariadic: 'CURLcode curl_easy_setopt(CURL *curl, CURLoption option, long value)' 
@@ -37,12 +41,16 @@ Generated with:
 		as: #easy_setopt:option:toCallback:;
 	cVariadic: 'CURLcode curl_easy_getinfo(CURL *handle, CurlINFO info, char **ct)' 
 		as: #easy_getinfo:info:intoString:;
+	useWorkerThread;
 	generate.
 ```
 "
 Class {
 	#name : 'LibCurl',
 	#superclass : 'FFILibrary',
+	#instVars : [
+		'runner'
+	],
 	#pools : [
 		'CurlConstants',
 		'CurlTypedef'
@@ -499,7 +507,7 @@ LibCurl >> multi_performMulti_handle: multi_handle running_handles: running_hand
 { #category : 'public - multi' }
 LibCurl >> multi_pollMulti_handle: multi_handle extra_fds: extra_fds extra_nfds: extra_nfds timeout_ms: timeout_ms ret: ret [
 
-	^ self ffiCall: #(CURLMcode curl_multi_poll(CURLM* multi_handle, struct curl_waitfd_0 extra_fds, uint extra_nfds, int timeout_ms, int* ret))
+	^ self ffiCall: #(CURLMcode curl_multi_poll(CURLM* multi_handle, curl_waitfd* extra_fds, uint extra_nfds, int timeout_ms, int* ret))
 ]
 
 { #category : 'public - multi' }
@@ -541,7 +549,7 @@ LibCurl >> multi_timeoutMulti_handle: multi_handle milliseconds: milliseconds [
 { #category : 'public - multi' }
 LibCurl >> multi_waitMulti_handle: multi_handle extra_fds: extra_fds extra_nfds: extra_nfds timeout_ms: timeout_ms ret: ret [
 
-	^ self ffiCall: #(CURLMcode curl_multi_wait(CURLM* multi_handle, struct curl_waitfd_0 extra_fds, uint extra_nfds, int timeout_ms, int* ret))
+	^ self ffiCall: #(CURLMcode curl_multi_wait(CURLM* multi_handle, curl_waitfd* extra_fds, uint extra_nfds, int timeout_ms, int* ret))
 ]
 
 { #category : 'public - multi' }
@@ -572,7 +580,7 @@ LibCurl >> pushheader_bynumH: h num: num [
 LibCurl >> runner [
 	
 	^ TFProcessLocalWorker new 
-		defaultWorker: TFSameThreadRunner uniqueInstance;
+		defaultWorker: (runner ifNil: [ runner := TFWorker named: 'Curl' ]);
 		yourself
 ]
 

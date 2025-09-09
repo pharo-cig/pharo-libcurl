@@ -142,7 +142,7 @@ CurlTypedef class >> initialize [
 	uintptr_t := #'void *'.
 	sa_family_t := #ushort.
 	socklen_t := #uint.
-	char_14 := FFIArray ofType: 'char' size: 14.
+	char_14 := FFIArray ofType: 'char' size: 14 requestor: self.
 	sockaddr := Sockaddr.
 	curl_slist := CurlSlist.
 	curl_socklen_t := socklen_t.
@@ -195,7 +195,7 @@ CurlTypedef class >> initialize [
 	curl_ftpauth := CurlFtpauth.
 	curl_ftpcreatedir := CurlFtpcreatedir.
 	curl_ftpmethod := CurlFtpmethod.
-	char_18 := FFIArray ofType: 'char' size: 18.
+	char_18 := FFIArray ofType: 'char' size: 18 requestor: self.
 	curl_hstsentry := CurlHstsentry.
 	curl_index := CurlIndex.
 	CURLSTScode := CurlSTScode.

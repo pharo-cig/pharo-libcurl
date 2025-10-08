@@ -60,6 +60,50 @@ Class {
 	#tag : 'Library'
 }
 
+{ #category : 'utilities' }
+LibCurl class >> download: urlString to: aStringOrFileReference [
+	"Downloads the content of a url into a destination"
+	| curl get result writeMemoryCallback byteStream reference |
+
+	curl := LibCurl uniqueInstance.
+
+	curl global_init: CURL_GLOBAL_DEFAULT.
+	get := curl easy_init.
+	
+	writeMemoryCallback := FFICallback 
+		signature: #(size_t (void *contents, size_t size, size_t nmemb, void *userp))
+		block: [ :contents :size :nmemb :userp |
+			| realSize |
+			realSize := size * nmemb.
+			byteStream nextPutAll: (contents copyFrom: 1 to: realSize).
+			realSize ].
+	"this is needed because we are going to use curl in a separated thread and the 
+	 callback also needs to be executed there." 
+	writeMemoryCallback ffiLibrary: curl.
+
+	curl
+		easy_setopt: get option: CURLoption CURLOPT_URL 				toString: urlString;
+		easy_setopt: get option: CURLoption CURLOPT_SSL_VERIFYPEER 		toLong: 0;
+		easy_setopt: get option: CURLoption CURLOPT_SSL_VERIFYHOST 		toLong: 0;
+		easy_setopt: get option: CURLoption CURLOPT_CA_CACHE_TIMEOUT 	toLong: 604800;
+		easy_setopt: get option: CURLoption CURLOPT_WRITEFUNCTION 		toCallback: writeMemoryCallback;
+		easy_setopt: get option: CURLoption CURLOPT_USERAGENT 			toString: 'libcurl-agent/1.0'.
+		
+	reference := aStringOrFileReference asFileReference.
+	reference parent ensureCreateDirectory.
+	reference ensureDelete.
+	byteStream := reference binaryWriteStream.
+	[ result := curl easy_perform: get ]
+	ensure: [ 
+		byteStream close.
+		curl easy_cleanup: get.
+		curl global_cleanup ].
+	
+	^ result = CURLcode CURLE_OK
+		ifTrue: [ byteStream contents asString ]
+		ifFalse: [ nil ]
+]
+
 { #category : 'examples' }
 LibCurl class >> example [ 
 	<example>
